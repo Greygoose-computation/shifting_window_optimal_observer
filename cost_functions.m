@@ -1,7 +1,7 @@
 %% COST FUNCTION
 function J = cost_functions(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12, C34)
     x = x0;
-    vx_ref = 40;  %
+    vx_ref = 50;  %
     J = 0;
     
     for k = 1:N-1

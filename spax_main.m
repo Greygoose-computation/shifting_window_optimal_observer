@@ -61,6 +61,7 @@ fprintf('\nStarting optimization for %d sections...\n', total_index);
 %% Main optimization loop
 tic;
 for i = 1:total_index
+    tic
     fprintf('Section %d/%d\n', i, total_index);
     
     % Extract steering data for this segment
