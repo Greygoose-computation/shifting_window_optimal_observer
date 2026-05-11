@@ -17,26 +17,25 @@ N   = est.N;
  
 %% prepare the data 
 raw_data = T_final.SteeringAngle;
-pad_data = data_prep(T_final.SteeringAngle, N);
+pad_data = data_prep(T_final.SteeringAngle, N); %% 
 pad_data = pad_data(:);  % Ensure column vector
 
-% *** CRITICAL FIX: CONVERT TO RADIANS ***
+% *** CONVERT TO RADIANS ***
 pad_data = deg2rad(pad_data);
 fprintf('Steering converted to radians: [%.2f°, %.2f°] -> [%.4f, %.4f] rad\n', ...
     min(raw_data), max(raw_data), min(pad_data), max(pad_data));
 
 %% main loop
 % determine the number of loops 
-total_index = length(pad_data) / N;
-assert(mod(total_index, 1) == 0, 'Length must be exact multiple of N');
+total_index = length(pad_data) / N; %% number of windows
 
 % INITIAL STATE
-x_current = [20; 0; 0]; % [vx; vy; yaw_rate]
+x_current = [20; 0; 0]; % [vx; vy; yaw_rate] % current speed of the vehicle enters here!!!!!!!!!!!!!!
 
-%% Optimization settings (OUTSIDE loop)
-lb = -6 * ones(N, 1);
+%% Optimization settings
+lb = -6 * ones(N, 1); %% the acceleration bound coming from the accelration limit from the predictive model( **type 1** )
 ub =  6 * ones(N, 1);
-ax0 = zeros(N, 1);  % Initial guess for acceleration
+ax0 = zeros(N, 1);  % Current vehicle acceleration goes here , now it is 0
 
 options = optimoptions('fmincon',...
     'Algorithm','sqp',...
@@ -45,7 +44,7 @@ options = optimoptions('fmincon',...
     'MaxFunctionEvaluations',5e4,...
     'OptimalityTolerance', 0.01,...
     'ConstraintTolerance', 0.01,...
-    'StepTolerance', 1e-4,...
+    'StepTolerance', 1e-3,...
     'UseParallel', false);
 
 % Storage for results
@@ -85,6 +84,7 @@ for i = 1:total_index
     
     % warm start - for the next stage 
     ax0 = ax_opt;
+    toc;
 end
 
 fprintf('Optimization complete!\n');

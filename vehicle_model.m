@@ -16,8 +16,8 @@ function dx_ds = vehicle_model(x, delta, ax, m, Jz, f, b, C12, C34)
     
     % Time derivatives (bicycle model)
     dvx_dt = r*vy + ax - (Fy_f/m)*sin(delta);
-    dvy_dt = -r*vx + (Fy_r + Fy_f)/m;
-    dr_dt  = (f*Fy_f - b*Fy_r)/Jz;
+    dvy_dt = -r*vx + (Fy_r + Fy_f*cos(delta))/m;
+    dr_dt = (f*Fy_f*cos(delta) - b*Fy_r)/Jz;
     
     % Convert to space derivatives
     dx_ds = [dvx_dt; dvy_dt; dr_dt] / vx;

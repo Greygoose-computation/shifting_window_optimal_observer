@@ -7,8 +7,8 @@
 fprintf('\nReconstructing full trajectory...\n');
 
 % Create full state trajectory
-x_full = zeros(3, N * total_index);
-s_vec_full = zeros(1, N * total_index);
+x_full = zeros(3, (N-1) * total_index);
+s_vec_full = zeros(1, (N-1) * total_index);
 
 x = x_trajectory(:, 1);  % Initial state
 idx = 1;
@@ -20,16 +20,19 @@ for i = 1:total_index
     ds_vec = 1 * ones(N, 1);
     
     % Simulate forward
-    for k = 1:N
+    for k = 1:N-1
+
+
         x_full(:, idx) = x;
-        s_vec_full(idx) = (idx - 1) * 1;  % Assuming ds = 1m
-        
-        if k < N
-            dx_ds = vehicle_model(x, delta_steering_seg(k), ax_seg(k), m, Jz, f, b, C12, C34);
-            x = x + ds_vec(k) * dx_ds;
-        end
+        s_vec_full(idx) = (idx - 1);
+
+        dx_ds = vehicle_model(x, delta_steering_seg(k), ax_seg(k), ...
+                          m, Jz, f, b, C12, C34);
+
+        x = x + ds_vec(k) * dx_ds;
+
         idx = idx + 1;
-    end
+   end
 end
 
 % Extract state variables
@@ -67,10 +70,22 @@ for k = 1:length(vx_full)
     alpha_r(k) = (vy_full(k) - b*r_full(k))/vx_full(k);
 end
 
-% Lateral acceleration
-ay = zeros(length(vx_full)-1, 1);
-for k = 1:length(vx_full)-1
-    ay(k) = (vy_full(k+1) - vy_full(k)) * vx_full(k) / ds + r_full(k) * vx_full(k);
+% Lateral acceleration from tire forces
+
+ay = zeros(length(vx_full),1);
+
+for k = 1:length(vx_full)
+
+    delta_k = pad_data(k);
+
+    alpha_f_k = (vy_full(k) + f*r_full(k))/vx_full(k) - delta_k;
+    alpha_r_k = (vy_full(k) - b*r_full(k))/vx_full(k);
+
+    Fy_f_k = -C12 * alpha_f_k;
+    Fy_r_k = -C34 * alpha_r_k;
+
+    ay(k) = (Fy_f_k*cos(delta_k) + Fy_r_k)/m;
+
 end
 
 %% =========================
@@ -81,7 +96,7 @@ figure('Position', [50 50 1600 1000], 'Color', 'w');
 
 % 1. Optimal Acceleration
 subplot(3, 4, 1)
-plot(s_vec_full, ax_all, 'k-', 'LineWidth', 2);
+plot(s_vec_full, ax_all(1:length(s_vec_full)), 'k-', 'LineWidth', 2);
 grid on;
 xlabel('Distance [m]', 'FontSize', 10, 'FontWeight', 'bold');
 ylabel('a_x [m/s²]', 'FontSize', 10, 'FontWeight', 'bold');
@@ -118,7 +133,9 @@ xlim([0 max(s_vec_full)]);
 
 % 5. Steering Angle
 subplot(3, 4, 5)
-plot(s_vec_full, rad2deg(pad_data), 'g-', 'LineWidth', 2);
+plot(s_vec_full, ...
+     rad2deg(pad_data(1:length(s_vec_full))), ...
+     'g-', 'LineWidth', 2);
 grid on;
 xlabel('Distance [m]', 'FontSize', 10, 'FontWeight', 'bold');
 ylabel('\delta [deg]', 'FontSize', 10, 'FontWeight', 'bold');
@@ -147,7 +164,7 @@ xlim([0 max(s_vec_full)]);
 
 % 8. Lateral Acceleration
 subplot(3, 4, 8)
-plot(s_vec_full(1:end-1), ay, 'Color', [0.8 0.4 0], 'LineWidth', 2);
+plot(s_vec_full, ay, 'Color', [0.8 0.4 0], 'LineWidth', 2);
 grid on;
 xlabel('Distance [m]', 'FontSize', 10, 'FontWeight', 'bold');
 ylabel('a_y [m/s²]', 'FontSize', 10, 'FontWeight', 'bold');

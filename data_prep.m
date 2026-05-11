@@ -20,7 +20,7 @@ function data_pad = data_prep(data_raw, N)
     last_val = data_raw(end);
     
     % Create padding array with last value repeated
-    padding = linspace(last_val,0,num_pad);
+    padding = linspace(last_val,0,num_pad);  %% if there is no data for N multiples, then we give the 0 SWA ( straight drive )
     padding = padding(:);
     
     % Concatenate original data with padding

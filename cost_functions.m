@@ -1,7 +1,7 @@
 %% COST FUNCTION
 function J = cost_functions(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12, C34)
     x = x0;
-    vx_ref = 50;  %
+    vx_ref = 35;  % ref speed
     J = 0;
     
     for k = 1:N-1
@@ -18,7 +18,7 @@ function J = cost_functions(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12,
         
         % 3. Smoothness
         if k > 1
-            J = J + 5 * (ax(k) - ax(k-1))^2 * ds_vec(k);
+            J = J + 30 * (ax(k) - ax(k-1))^2 * ds_vec(k);
         end
     end
 end
