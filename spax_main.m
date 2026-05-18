@@ -85,10 +85,11 @@ for i = 1:total_index
     
     % warm start - for the next stage 
     ax0 = ax_opt;
+    toc;
 end
 
 fprintf('Optimization complete!\n');
-toc;
+%toc;
 %% HELPER FUNCTION: Simulate final state for the update 
 function x_final = simulate_final_state(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12, C34)
     x = x0;
