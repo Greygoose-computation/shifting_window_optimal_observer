@@ -4,7 +4,8 @@ addpath('data')
 
 %% load the fixed params and data 
 run('mdl_params.m');
-load('Steering_distance_data.mat');
+%load('Steering_distance_data.mat');
+load('Steering_distance_data_steady_state_42.mat');
 
 %% extract the params 
 m   = car.m;
@@ -16,8 +17,8 @@ C34 = car.C34;
 N   = est.N;
  
 %% prepare the data 
-raw_data = T_final.SteeringAngle;
-pad_data = data_prep(T_final.SteeringAngle, N); %% 
+raw_data = T_final.SteeringAngle(100:850);
+pad_data = data_prep(T_final.SteeringAngle(100:850), N); %% 
 pad_data = pad_data(:);  % Ensure column vector
 
 % *** CONVERT TO RADIANS ***
@@ -30,21 +31,21 @@ fprintf('Steering converted to radians: [%.2f°, %.2f°] -> [%.4f, %.4f] rad\n', .
 total_index = length(pad_data) / N; %% number of windows
 
 % INITIAL STATE
-x_current = [20; 0; 0]; % [vx; vy; yaw_rate] % current speed of the vehicle enters here!!!!!!!!!!!!!!
+x_current = [30; 0; 0]; % [vx; vy; yaw_rate] % current speed of the vehicle enters here!!!!!!!!!!!!!!
 
 %% Optimization settings
-lb = -6 * ones(N, 1); %% the acceleration bound coming from the accelration limit from the predictive model( **type 1** )
-ub =  6 * ones(N, 1);
+lb = -4 * ones(N, 1); %% the acceleration bound coming from the accelration limit from the predictive model( **type 1** )
+ub =  4 * ones(N, 1);
 ax0 = zeros(N, 1);  % Current vehicle acceleration goes here , now it is 0
 
 options = optimoptions('fmincon',...
     'Algorithm','sqp',...
     'Display','iter',...
-    'MaxIterations',200,...
-    'MaxFunctionEvaluations',5e4,...
-    'OptimalityTolerance', 0.01,...
-    'ConstraintTolerance', 0.01,...
-    'StepTolerance', 1e-3,...
+    'MaxIterations',1,...
+    'MaxFunctionEvaluations',750,...
+    'OptimalityTolerance', 0.25,...
+    'ConstraintTolerance', 0.5,...
+    'StepTolerance', 1e-2,...
     'UseParallel', false);
 
 % Storage for results
@@ -84,6 +85,7 @@ for i = 1:total_index
     
     % warm start - for the next stage 
     ax0 = ax_opt;
+    %ax0 = zeros(N * total_index, 1);
     toc;
 end
 

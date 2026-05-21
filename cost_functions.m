@@ -1,7 +1,7 @@
 %% COST FUNCTION
 function J = cost_functions(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12, C34)
     x = x0;
-    vx_ref = 35;  % ref speed
+    vx_ref = 30;  % ref speed
     J = 0;
     
     for k = 1:N-1
@@ -11,14 +11,14 @@ function J = cost_functions(ax, x0, delta_steering, ds_vec, N, m, Jz, f, b, C12,
         vx = x(1);
         
         % 1. Speed tracking
-        J = J + 2*(vx - vx_ref)^2 * ds_vec(k);
+        J = J + 0.1*(vx - vx_ref)^2 * ds_vec(k);
         
         % 2. Control effort
-        J = J + 0.01 * ax(k)^2 * ds_vec(k);
+        J = J + 0.1 * ax(k)^2 * ds_vec(k);   % increased the cost on the control effort 5 times 
         
         % 3. Smoothness
         if k > 1
-            J = J + 30 * (ax(k) - ax(k-1))^2 * ds_vec(k);
+            J = J + 0 * (ax(k) - ax(k-1))^2 * ds_vec(k);
         end
     end
 end

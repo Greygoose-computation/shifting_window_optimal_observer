@@ -24,14 +24,14 @@ function [c, ceq] = mdl_constraints(ax, x0, delta_steering, ds_vec, N, m, Jz, f,
         
         % Inequality constraints: c <= 0
         c = [c;
-             vx - 35;          % vx <= 55 m/s
-            -vx + 5;           % vx >= 5 m/s
-             vy - 2;           % abs vy <=2
-             -vy - 2;          % vy 
+             vx - 50;          % vx <= 55 m/s
+            -vx + 10;           % vx >= 5 m/s
+            % vy - 2;           % abs vy <=2
+            % -vy - 2;          % vy 
              r - 0.5;          % abs r <= 0.5
-             -r - 0.5
-             ay - 6;
-             -ay - 6];        % abs ay <= 4
+             -r - 0.5          % changed to check the effect 
+             ay - 3;
+             -ay - 3];        % abs ay <= 4
             
      end
 end

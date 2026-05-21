@@ -153,13 +153,15 @@ xlim([0 max(s_vec_full)]);
 
 % 7. Slip Angles
 subplot(3, 4, 7)
-plot(s_vec_full, rad2deg(alpha_f), 'b-', 'LineWidth', 2); hold on;
-plot(s_vec_full, rad2deg(alpha_r), 'r-', 'LineWidth', 2);
+plot(s_vec_full, rad2deg(alpha_f), 'b-', 'LineWidth', 2, 'DisplayName', 'Front'); 
+hold on;
+plot(s_vec_full, rad2deg(alpha_r), 'r-', 'LineWidth', 2, 'DisplayName', 'Rear');
+hold off;
 grid on;
 xlabel('Distance [m]', 'FontSize', 10, 'FontWeight', 'bold');
 ylabel('Slip Angle [deg]', 'FontSize', 10, 'FontWeight', 'bold');
 title('Tire Slip Angles', 'FontSize', 11, 'FontWeight', 'bold');
-legend('Front', 'Rear', 'Location', 'best', 'FontSize', 9);
+%legend('show', 'Location', 'best', 'FontSize', 9);
 xlim([0 max(s_vec_full)]);
 
 % 8. Lateral Acceleration

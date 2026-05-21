@@ -7,4 +7,4 @@ car.C12 = 180000;
 car.C34 = 170000;
 
 %% horizon params
-est.N = 250; %% Number of horizon
+est.N = 50; %% Number of horizon
