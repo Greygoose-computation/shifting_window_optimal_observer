@@ -27,7 +27,7 @@ for i = 1:total_index
         s_vec_full(idx) = (idx - 1);
 
         dx_ds = vehicle_model(x, delta_steering_seg(k), ax_seg(k), ...
-                          m, Jz, f, b, C12, C34);
+                          m, Jz, f, b, C12, C34, mu, Fz_f, Fz_r);
 
         x = x + ds_vec(k) * dx_ds;
 

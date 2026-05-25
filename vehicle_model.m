@@ -1,5 +1,5 @@
 %% VEHICLE MODEL
-function dx_ds = vehicle_model(x, delta, ax, m, Jz, f, b, C12, C34)
+function dx_ds = vehicle_model(x, delta, ax, m, Jz, f, b, C12, C34, mu , Fz_f, Fz_r)
     % Space derivatives: dx/ds = (dx/dt) / vx
     
     vx = max(x(1), 0.1);  % Minimum speed to avoid singularity
@@ -11,8 +11,13 @@ function dx_ds = vehicle_model(x, delta, ax, m, Jz, f, b, C12, C34)
     alpha_r = (vy - b*r)/vx;
     
     % Tire forces (linear tire model)
-    Fy_f = -C12 * alpha_f;
-    Fy_r = -C34 * alpha_r;
+    % Fy_f = -C12 * alpha_f;
+    % Fy_r = -C34 * alpha_r;
+
+    %%Non Linear Tires ( Brush Model)
+
+    Fy_f = lambda_brush(alpha_f,C12,mu,Fz_f);
+    Fy_r = lambda_brush(alpha_r,C34,mu,Fz_r);
     
     % Time derivatives (bicycle model)
     dvx_dt = r*vy + ax - (Fy_f/m)*sin(delta);
