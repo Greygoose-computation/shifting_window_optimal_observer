@@ -26,7 +26,7 @@ function [c, ceq] = mdl_constraints(ax, x0, delta_steering, ds_vec, N, m, Jz, f,
         
         % Inequality constraints: c <= 0
         c = [c;
-             vx - 40;           % vx <= 50 m/s
+             vx - 50;           % vx <= 50 m/s
             -vx + 10;           % vx >= 10 m/s
                     
              r - 0.5;          

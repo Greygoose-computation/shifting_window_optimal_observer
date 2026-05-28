@@ -4,7 +4,11 @@ addpath('data')
 %% load the fixed params and data 
 run('mdl_params.m');
 % load('Steering_distance_data.mat');                    %UK Highway road --> 2.2 Km
-load('Steering_distance_data_steady_state_42.mat');   %Steady state cornering
+
+% load('Steering_distance_data_steady_state_42.mat');   %Steady state cornering
+
+%load('Steering_distance_data_UK_Highway_Dry.mat');
+load('Steering_distance_data_circular42_new.mat');
 
 %% extract the parameters
 m   = car.m;
@@ -24,10 +28,10 @@ pad_data = data_prep(T_final.SteeringAngle, N); %% 100:850
 pad_data = pad_data(:);  % Ensure column vector
 
 % *** CONVERT TO RADIANS ***
-pad_data = deg2rad(pad_data);
-fprintf('Steering converted to radians: [%.2f°, %.2f°] -> [%.4f, %.4f] rad\n', ...
-    min(raw_data), max(raw_data), min(pad_data), max(pad_data));
-
+% pad_data = deg2rad(pad_data);
+% fprintf('Steering converted to radians: [%.2f°, %.2f°] -> [%.4f, %.4f] rad\n', ...
+%     min(raw_data), max(raw_data), min(pad_data), max(pad_data));
+% 
 %% main loop
 % determine the number of loops 
 total_index = length(pad_data) / N; %% number of windows
@@ -48,10 +52,10 @@ ax0 = zeros(N, 1);  % Current vehicle acceleration goes here , now it is 0
 options = optimoptions('fmincon',...
     'Algorithm','sqp',...
     'Display','iter',...
-    'MaxIterations',2,...
+    'MaxIterations',5,...
     'MaxFunctionEvaluations',750,...
     'OptimalityTolerance', 0.5,...
-    'ConstraintTolerance', 0.1,... %0.5
+    'ConstraintTolerance', 0.1,... 
     'StepTolerance', 1e-2,...
     'UseParallel', false);
 
